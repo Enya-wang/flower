@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>花和花粉的形態與授粉方式的關係｜植物學期刊風簡報</title>
+  <style>
+    :root {
+      --bg-viewport: #eff3f0;
+      --bg-slide: #ffffff;
+      --bg-subtle: #f6f9f7;
+      --bg-mint: #ebf5ee;
+      --border-soft: #d5e2da;
+      --border-strong: #9cc2ac;
+      --ink-primary: #14241c;
+      --ink-secondary: #465a4f;
+      --ink-muted: #6e8277;
+      --green-deep: #1b4332;
+      --green-mid: #2d6a4f;
+      --green-sage: #52b788;
+      --green-light: #d8f3dc;
+      --amber-ink: #92400e;
+      --amber-border: #d97706;
+      --amber-bg: #fffbeb;
+      --gap-ink: #475569;
+      --gap-border: #94a3b8;
+      --gap-bg: #f8fafc;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-viewport);
+      color: var(--ink-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Control Bar */
+    .toolbar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: 0 4px 16px rgba(27, 67, 50, 0.08);
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .toolbar button {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+      color: var(--green-deep);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+    }
+
+    .toolbar button:hover:not(:disabled) {
+      background: var(--green-deep);
+      color: #ffffff;
+      border-color: var(--green-deep);
+    }
+
+    .toolbar button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .toolbar .counter {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--green-deep);
+      min-width: 56px;
+      text-align: center;
+    }
+
+    /* Stage & Slide Container */
+    .deck-stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 58px 28px 24px;
+    }
+
+    .slide {
+      display: none;
+      width: min(1160px, calc((100vh - 86px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      background: var(--bg-slide);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      box-shadow: 0 18px 48px rgba(20, 36, 28, 0.09);
+      padding: 36px 46px 32px;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0.4; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--bg-mint);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green-deep), var(--green-sage));
+      transition: width 0.25s ease;
+    }
+
+    /* Header & Footer */
+    .slide-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border-soft);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .slide-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--green-mid);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-kicker::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--green-sage);
+    }
+
+    .slide-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .slide-title {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--green-deep);
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .slide-takeaway {
+      font-size: 14.5px;
+      color: var(--green-mid);
+      background: var(--bg-mint);
+      border-left: 4px solid var(--green-mid);
+      padding: 8px 14px;
+      border-radius: 0 6px 6px 0;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-soft);
+      padding-top: 8px;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Layout Primitives */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      height: 100%;
+      align-items: stretch;
+    }
+
+    .grid-2-wide-right {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 24px;
+      height: 100%;
+      align-items: center;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+      height: 100%;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      height: 100%;
+    }
+
+    .card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .card-white {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 15px 18px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--green-deep);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-gap {
+      background: var(--gap-bg);
+      border: 1.5px dashed var(--gap-border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+
+    .card-amber {
+      background: var(--amber-bg);
+      border: 1px solid #fcd34d;
+      border-top: 4px solid var(--amber-border);
+      border-radius: 8px;
+      padding: 15px 16px;
+    }
+
+    .card-amber .card-title {
+      color: var(--amber-ink);
+    }
+
+    ul.clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13.8px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+    }
+
+    ul.clean-list li::before {
+      content: "▪";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--green-sage);
+      font-size: 14px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      background: var(--bg-mint);
+      color: var(--green-deep);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-gap {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #334155;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+
+    .badge-stat {
+      display: inline-block;
+      background: var(--green-light);
+      color: var(--green-deep);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .svg-box {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+    }
+
+    /* Cover Slide Specific */
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 32px;
+      height: 100%;
+      align-items: center;
+    }
+
+    .cover-title {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--green-deep);
+      line-height: 1.2;
+      margin: 14px 0 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .cover-subtitle {
+      font-size: 17px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .cover-meta {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* Table Styling */
+    table.journal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+
+    table.journal-table th {
+      background: var(--green-deep);
+      color: #ffffff;
+      text-align: left;
+      padding: 9px 12px;
+      font-weight: 700;
+    }
+
+    table.journal-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    table.journal-table tr:nth-child(even) td {
+      background: var(--bg-subtle);
+    }
+
+    /* Overview Grid Overlay */
+    .overview-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 36, 28, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      padding: 64px 36px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: block;
+    }
+
+    .overview-grid {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .overview-item:hover,
+    .overview-item.current {
+      border-color: var(--green-sage);
+      transform: translateY(-2px);
+    }
+
+    .overview-item .ov-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-mid);
+      margin-bottom: 4px;
+    }
+
+    .overview-item .ov-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green-deep);
+      line-height: 1.35;
+    }
+
+    /* Print / PDF Export Styles */
+    @media print {
+      @page {
+        size: 1280px 720px landscape;
+        margin: 0;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff;
+        display: block;
+        overflow: visible;
+      }
+      .toolbar,
+      .overview-modal {
+        display: none !important;
+      }
+      .deck-stage {
+        display: block;
+        padding: 0;
+        width: auto;
+        height: auto;
+      }
+      .slide {
+        display: flex !important;
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
+        aspect-ratio: auto;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+        padding: 36px 48px 30px;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Navigation Toolbar -->
+  <nav class="toolbar" aria-label="簡報控制列">
+    <button type="button" id="btnPrev" title="上一頁 (←)">← 上一頁</button>
+    <span class="counter" id="slideCounter">01 / 10</span>
+    <button type="button" id="btnNext" title="下一頁 (→)">下一頁 →</button>
+    <button type="button" id="btnOverview" title="投影片總覽 (G)">總覽</button>
+    <button type="button" id="btnPrint" title="列印或匯出 PDF">匯出 PDF</button>
+  </nav>
+
+  <!-- Main Stage -->
+  <main class="deck-stage" id="deckStage">
+
+    <!-- SLIDE 1: Cover -->
+    <section class="slide active" data-title="封面：花和花粉的形態與授粉方式的關係">
+      <div class="progress-track"><div class="progress-fill" style="width: 10%"></div></div>
+      <div class="slide-body">
+        <div class="cover-layout">
+          <div>
+            <div class="slide-kicker">BOTANICAL KNOWLEDGE BASE SYNTHESIS</div>
+            <h1 class="cover-title">花和花粉的形態與<br />授粉方式的關係</h1>
+            <p class="cover-subtitle">從宏觀花展示發育模組到微觀花粉—柱頭介面的跨尺度適應</p>
+            <div class="tag-row">
+              <span class="tag">花部發育模組</span>
+              <span class="tag">花粉形態</span>
+              <span class="tag">風媒 vs. 蟲媒</span>
+              <span class="tag">乾／濕柱頭</span>
+            </div>
+            <div class="cover-meta">
+              <strong>知識庫依據：</strong>僅依現有 Wiki 條目彙編（嚴格隔離未入庫外部知識）<br />
+              <strong>核心文獻：</strong>Khojayori et al. (2024) <em>Development</em>；Rosbakh et al. (2026) <em>Journal of Ecology</em>
+            </div>
+          </div>
+          <div class="svg-box" style="background: #f3f8f4;">
+            <svg viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="花部對稱與花粉幾何裝飾圖">
+              <!-- Outer Geometric Petals -->
+              <g transform="translate(160,145)">
+                <circle r="112" fill="none" stroke="#d5e2da" stroke-dasharray="4 4" stroke-width="1.2" />
+                <path d="M0,-100 C35,-75 40,-30 0,0 C-40,-30 -35,-75 0,-100 Z" fill="#d8f3dc" stroke="#2d6a4f" stroke-width="1.6" />
+                <path d="M0,-100 C35,-75 40,-30 0,0 C-40,-30 -35,-75 0,-100 Z" fill="#ebf5ee" stroke="#2d6a4f" stroke-width="1.6" transform="rotate(72)" />
+                <path d="M0,-100 C35,-75 40,-30 0,0 C-40,-30 -35,-75 0,-100 Z" fill="#ebf5ee" stroke="#2d6a4f" stroke-width="1.6" transform="rotate(144)" />
+                <path d="M0,-100 C35,-75 40,-30 0,0 C-40,-30 -35,-75 0,-100 Z" fill="#ebf5ee" stroke="#2d6a4f" stroke-width="1.6" transform="rotate(216)" />
+                <path d="M0,-100 C35,-75 40,-30 0,0 C-40,-30 -35,-75 0,-100 Z" fill="#d8f3dc" stroke="#2d6a4f" stroke-width="1.6" transform="rotate(288)" />
+                <circle r="22" fill="#1b4332" />
+                <circle r="11" fill="#52b788" />
+                <line x1="0" y1="-112" x2="0" y2="112" stroke="#1b4332" stroke-width="1" stroke-dasharray="3 3" />
+              </g>
+              <!-- Microscopic Pollen Detail Inset -->
+              <g transform="translate(232,268)">
+                <circle r="44" fill="#ffffff" stroke="#1b4332" stroke-width="2" />
+                <circle r="36" fill="none" stroke="#52b788" stroke-width="3" stroke-dasharray="4 3" />
+                <circle r="24" fill="#ebf5ee" stroke="#2d6a4f" stroke-width="1.2" />
+                <!-- Colpi / Apertures -->
+                <path d="M-26,-16 Q-8,0 -26,16" fill="none" stroke="#1b4332" stroke-width="2.2" />
+                <path d="M26,-16 Q8,0 26,16" fill="none" stroke="#1b4332" stroke-width="2.2" />
+                <circle cx="0" cy="-28" r="4" fill="#2d6a4f" />
+                <text x="0" y="57" text-anchor="middle" font-size="10.5" fill="#465a4f" font-weight="700">Macro × Micro Interface</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>植物花卉 LLM Wiki 研究輸出</span>
+        <span>使用鍵盤 ← / → 翻頁 · 按 G 檢視總覽</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Cross-Scale Framework -->
+    <section class="slide" data-title="研究框架總覽：宏觀與微觀雙尺度協同">
+      <div class="progress-track"><div class="progress-fill" style="width: 20%"></div></div>
+      <div class="slide-header">
+        <span class="slide-kicker">01 · CONCEPTUAL ARCHITECTURE</span>
+        <span class="slide-num">02 / 10</span>
+      </div>
+      <h2 class="slide-title">跨尺度的生殖適應連結</h2>
+      <div class="slide-takeaway">核心結論：授粉成功仰賴「宏觀花展示吸引定位」與「微觀花粉—柱頭物理水合」的雙尺度協同。</div>
+      <div class="slide-body">
+        <div class="svg-box" style="height: 220px; margin-bottom: 16px;">
+          <svg viewBox="0 0 980 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="宏觀花展示與微觀花粉柱頭三階段架構圖">
+            <defs>
+              <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#2d6a4f" />
+              </marker>
+            </defs>
+            <!-- Stage 1 -->
+            <rect x="20" y="22" width="270" height="146" rx="10" fill="#ffffff" stroke="#2d6a4f" stroke-width="2" />
+            <rect x="20" y="22" width="270" height="32" rx="10" fill="#1b4332" />
+            <text x="155" y="43" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">1. 宏觀花展示（吸引與定位）</text>
+            <text x="155" y="80" text-anchor="middle" fill="#14241c" font-size="13" font-weight="700">四大發育模組（GRNs）</text>
+            <text x="155" y="104" text-anchor="middle" fill="#465a4f" font-size="12">花序結構 · ABCE 器官辨識</text>
+            <text x="155" y="124" text-anchor="middle" fill="#465a4f" font-size="12">花對稱性 · 花色與結構色</text>
+            <text x="155" y="150" text-anchor="middle" fill="#2d6a4f" font-size="11.5" font-weight="700">→ 決定誰來訪花與接觸位置</text>
+
+            <line x1="295" y1="95" x2="345" y2="95" stroke="#2d6a4f" stroke-width="2.5" marker-end="url(#arrowGreen)" />
+
+            <!-- Stage 2 -->
+            <rect x="355" y="22" width="270" height="146" rx="10" fill="#ebf5ee" stroke="#52b788" stroke-width="2" />
+            <rect x="355" y="22" width="270" height="32" rx="10" fill="#2d6a4f" />
+            <text x="490" y="43" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">2. 散播階段（媒介與脫水）</text>
+            <text x="490" y="80" text-anchor="middle" fill="#14241c" font-size="13" font-weight="700">風媒 vs. 蟲媒選汰</text>
+            <text x="490" y="104" text-anchor="middle" fill="#465a4f" font-size="12">粒徑大小 · 外壁厚度 · 網狀紋飾</text>
+            <text x="490" y="124" text-anchor="middle" fill="#465a4f" font-size="12">花粉包被物（黏附）vs. 烏氏體（防聚）</text>
+            <text x="490" y="150" text-anchor="middle" fill="#2d6a4f" font-size="11.5" font-weight="700">→ 空氣動力 vs. 蟲體附著</text>
+
+            <line x1="630" y1="95" x2="680" y2="95" stroke="#2d6a4f" stroke-width="2.5" marker-end="url(#arrowGreen)" />
+
+            <!-- Stage 3 -->
+            <rect x="690" y="22" width="270" height="146" rx="10" fill="#ffffff" stroke="#2d6a4f" stroke-width="2" />
+            <rect x="690" y="22" width="270" height="32" rx="10" fill="#1b4332" />
+            <text x="825" y="43" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">3. 柱頭介面（水合與萌發）</text>
+            <text x="825" y="80" text-anchor="middle" fill="#14241c" font-size="13" font-weight="700">乾柱頭 vs. 濕柱頭</text>
+            <text x="825" y="104" text-anchor="middle" fill="#465a4f" font-size="12">花粉鞘、孔蓋、厚外壁（控水）</text>
+            <text x="825" y="124" text-anchor="middle" fill="#465a4f" font-size="12">大粒徑、薄外壁（防吸水漲破）</text>
+            <text x="825" y="150" text-anchor="middle" fill="#2d6a4f" font-size="11.5" font-weight="700">→ 成功水合與花粉管競爭</text>
+          </svg>
+        </div>
+        <div class="grid-2" style="height: auto;">
+          <div class="card">
+            <div class="card-title">尺度間的演化共性</div>
+            <ul class="clean-list">
+              <li>兩尺度均受<strong>發育與系統發育約束</strong>：並非所有性狀都能隨環境自由演化為理論最優解。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">實證數據來源</div>
+            <ul class="clean-list">
+              <li>Khojayori et al. (2024) 綜論逾 350,000 種被子植物花發育機制；Rosbakh et al. (2026) 分析 1,151 種中歐物種花粉與柱頭性狀。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>依據 Wiki：複雜花展示的四大發育模組與演化機制、授粉媒介與傳粉生態</span>
+        <span>Slide 2</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: Macro Symmetry -->
+    <section class="slide" data-title="宏觀尺度（一）：花對稱性與傳粉專一化">
+      <div class="progress-track"><div class="progress-fill" style="width: 30%"></div></div>
+      <div class="slide-header">
+        <span class="slide-kicker">02 · MACROSCALE · FLORAL SYMMETRY</span>
+        <span class="slide-num">03 / 10</span>
+      </div>
+      <h2 class="slide-title">花對稱性與傳粉者接觸定位</h2>
+      <div class="slide-takeaway">核心結論：兩側對稱在被子植物獨立演化至少 199 次，以背腹基因網絡精準規範動物傳粉接觸位置。</div>
+      <div class="slide-body">
+        <div class="grid-2-wide-right">
+          <div class="card">
+            <div class="card-title">發育與演化關鍵機制</div>
+            <ul class="clean-list">
+              <li><strong>演化轉向</strong>：輻射對稱為祖徵；至少 <strong>199 次</strong>轉變多數由輻射轉為兩側對稱，常伴隨動物傳粉專一化。</li>
+              <li><strong>背腹基因軸（金魚草）</strong>：背側 <em>CYC/DICH</em> 活化 <em>RAD</em>，與腹側 <em>DIV</em> 競爭 <em>DRIF</em>，區分背、側、腹花瓣並使背側雄蕊敗育。</li>
+              <li><strong>輪間分離（茄科）</strong>：雄蕊兩側對稱演化頻率更高且早於花冠（如 <em>Mandragora caulescens</em> 花冠輻射對稱但雄蕊兩側對稱）。</li>
+              <li><strong>花序內分工（菊科）</strong>：<em>CYC2</em> 複製使頭狀花序外圍邊花呈兩側對稱（吸引傳粉）、中央心花保持輻射對稱（繁殖）。</li>
+            </ul>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 470 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CYC-RAD-DIV 對稱性基因網絡與茄科花輪對稱示意圖">
+              <defs>
+                <marker id="arrDark" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                  <path d="M0,1 L6,3.5 L0,6 Z" fill="#1b4332" />
+                </marker>
+                <marker id="blunt" markerWidth="6" markerHeight="10" refX="3" refY="5" orient="auto">
+                  <line x1="3" y1="1" x2="3" y2="9" stroke="#b45309" stroke-width="2.2" />
+                </marker>
+              </defs>
+              <!-- Left: Antirrhinum Zygomorphic Diagram + GRN -->
+              <rect x="12" y="12" width="220" height="286" rx="8" fill="#ffffff" stroke="#d5e2da" />
+              <text x="122" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b4332">金魚草背腹調控軸（GRN）</text>
+              <!-- Flower Schematics -->
+              <g transform="translate(122,118)">
+                <line x1="0" y1="-64" x2="0" y2="66" stroke="#9cc2ac" stroke-dasharray="3 3" stroke-width="1.2" />
+                <!-- Dorsal petals -->
+                <ellipse cx="-22" cy="-34" rx="18" ry="22" fill="#d8f3dc" stroke="#1b4332" stroke-width="1.6" />
+                <ellipse cx="22" cy="-34" rx="18" ry="22" fill="#d8f3dc" stroke="#1b4332" stroke-width="1.6" />
+                <!-- Lateral petals -->
+                <ellipse cx="-40" cy="4" rx="18" ry="16" fill="#ebf5ee" stroke="#2d6a4f" stroke-width="1.5" />
+                <ellipse cx="40" cy="4" rx="18" ry="16" fill="#ebf5ee" stroke="#2d6a4f" stroke-width="1.5" />
+                <!-- Ventral petal -->
+                <ellipse cx="0" cy="40" rx="22" ry="18" fill="#52b788" fill-opacity="0.35" stroke="#1b4332" stroke-width="1.6" />
+                <!-- Stamens -->
+                <circle cx="0" cy="-16" r="4" fill="none" stroke="#94a3b8" stroke-dasharray="2 2" stroke-width="1.4" />
+                <circle cx="-15" cy="2" r="4.5" fill="#2d6a4f" />
+                <circle cx="15" cy="2" r="4.5" fill="#2d6a4f" />
+                <circle cx="-11" cy="18" r="5.5" fill="#1b4332" />
+                <circle cx="11" cy="18" r="5.5" fill="#1b4332" />
+                <text x="0" y="-68" text-anchor="middle" font-size="10" fill="#465a4f">背側 Dorsal（雄蕊敗育）</text>
+                <text x="0" y="72" text-anchor="middle" font-size="10" fill="#465a4f">腹側 Ventral</text>
+              </g>
+              <!-- GRN Flow -->
+              <rect x="30" y="206" width="84" height="24" rx="5" fill="#1b4332" />
+              <text x="72" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">CYC / DICH</text>
+              <line x1="114" y1="218" x2="144" y2="218" stroke="#1b4332" stroke-width="1.8" marker-end="url(#arrDark)" />
+              <rect x="148" y="206" width="64" height="24" rx="5" fill="#2d6a4f" />
+              <text x="180" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">RAD</text>
+              <line x1="180" y1="230" x2="180" y2="253" stroke="#b45309" stroke-width="2" marker-end="url(#blunt)" />
+              <rect x="44" y="256" width="168" height="26" rx="5" fill="#fffbeb" stroke="#d97706" />
+              <text x="128" y="273" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">競爭 DRIF 抑制腹側因子 DIV</text>
+
+              <!-- Right: Transitions & Solanaceae Whorl Separation -->
+              <rect x="244" y="12" width="214" height="136" rx="8" fill="#ffffff" stroke="#d5e2da" />
+              <text x="351" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b4332">茄科：花輪間對稱性分離</text>
+              <g transform="translate(290,82)">
+                <circle r="22" fill="#ebf5ee" stroke="#2d6a4f" stroke-width="1.5" />
+                <circle cx="-6" cy="-4" r="3" fill="#1b4332" />
+                <circle cx="6" cy="-4" r="3" fill="#1b4332" />
+                <circle cx="0" cy="7" r="3" fill="#1b4332" />
+                <text x="0" y="42" text-anchor="middle" font-size="10" fill="#465a4f">Nicotiana 全輻射</text>
+              </g>
+              <g transform="translate(405,82)">
+                <circle r="22" fill="#ebf5ee" stroke="#2d6a4f" stroke-width="1.5" />
+                <line x1="0" y1="-25" x2="0" y2="25" stroke="#52b788" stroke-dasharray="2 2" />
+                <circle cx="-9" cy="5" r="3.5" fill="#1b4332" />
+                <circle cx="9" cy="5" r="3.5" fill="#1b4332" />
+                <text x="0" y="42" text-anchor="middle" font-size="10" fill="#465a4f">Mandragora 混型</text>
+              </g>
+
+              <rect x="244" y="162" width="214" height="136" rx="8" fill="#ebf5ee" stroke="#52b788" />
+              <text x="351" y="186" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b4332">菊科頭狀花序分工</text>
+              <circle cx="351" cy="240" r="36" fill="#d8f3dc" stroke="#2d6a4f" stroke-width="1.6" stroke-dasharray="5 3" />
+              <circle cx="351" cy="240" r="16" fill="#1b4332" />
+              <text x="351" y="244" text-anchor="middle" font-size="10" fill="#ffffff" font-weight="700">心花</text>
+              <text x="351" y="290" text-anchor="middle" font-size="10.5" fill="#2d6a4f" font-weight="600">外圍兩側對稱邊花吸引 × 中央繁殖</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>依據 Wiki：花對稱性、茄科、菊科、金魚草、非洲菊</span>
+        <span>Slide 3</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Macro Colour & Organs -->
+    <section class="slide" data-title="宏觀尺度（二）：花色、特化器官與跨模組耦合">
+      <div class="progress-track"><div class="progress-fill" style="width: 40%"></div></div>
+      <div class="slide-header">
+        <span class="slide-kicker">03 · MACROSCALE · COLOUR &amp; NOVEL ORGANS</span>
+        <span class="slide-num">04 / 10</span>
+      </div>
+      <h2 class="slide-title">視覺導引、結構光學與花器官特化</h2>
+      <div class="slide-takeaway">核心結論：色素圖案、奈米結構色與 CYC 下游直接耦合，構築多層次的傳粉視覺與機械訊號。</div>
+      <div class="slide-body">
+        <div class="grid-2x2">
+          <div class="card">
+            <div class="card-title">1. 色素系統與空間調控</div>
+            <ul class="clean-list">
+              <li><strong>三大色素</strong>：類黃酮（花青素／橙酮／黃酮）、類胡蘿蔔素、石竹目特有的甜菜鹼。</li>
+              <li><strong>空間定域</strong>：MBW 複合物 ＋ 小 RNA（<em>SULF</em> 定位金魚草花喉黃斑）＋ 反應—擴散系統（溝酸漿 <em>NEGAN/RTO</em> 紅斑點）。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">2. 表皮微結構與傳粉者視覺</div>
+            <ul class="clean-list">
+              <li><strong>圓錐狀表皮細胞</strong>：聚光至液泡加深色彩飽和度。</li>
+              <li><strong>虹彩結構色（Iridescence）</strong>：如 <em>Hibiscus trionum</em> 與 <em>Eschscholzia californica</em>，結合蜂類與鳥類可感知之紫外線波長吸引訪花。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">3. CYC 耦合與傳粉者轉換</div>
+            <ul class="clean-list">
+              <li><strong>跨模組耦合</strong>：在金魚草、溝酸漿、菊屬、<em>Torenia</em> 中，對稱性因子 <em>CYC</em> 直接下游調控色素基因與蜜導方向。</li>
+              <li><strong>超基因與擬態</strong>：溝酸漿 <em>YUP–PELAN–SOLAR</em> 超基因驅動傳粉者轉換；甲蟲菊（<em>Gorteria diffusa</em>）具性欺騙斑點。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">4. 特化花器官與物理報償</div>
+            <ul class="clean-list">
+              <li><strong>花距（Nectar spurs）</strong>：耬斗菜受 <em>AqPOPOVICH</em>、<em>AqTCP4</em> 與油菜素內酯調控，花距長度變異與傳粉者轉換密切相關。</li>
+              <li><strong>複合構造</strong>：東方黑種草二唇瓣＋雙色素條紋；<em>Nigella damascena</em> 具假蜜腺（pseudonectaries）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>依據 Wiki：花色與色素調控、花部構造與ABCE模型、溝酸漿、耬斗菜、東方黑種草</span>
+        <span>Slide 4</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Macro Gaps -->
+    <section class="slide" data-title="宏觀尺度的知識邊界與缺口">
+      <div class="progress-track"><div class="progress-fill" style="width: 50%"></div></div>
+      <div class="slide-header">
+        <span class="slide-kicker">04 · MACROSCALE · KNOWLEDGE BOUNDARY</span>
+        <span class="slide-num">05 / 10</span>
+      </div>
+      <h2 class="slide-title">宏觀花形態的既有脈絡與 Wiki 缺口</h2>
+      <div class="slide-takeaway">核心結論：現有 Wiki 聚焦動物傳粉花展示，風媒等非生物傳粉宏觀形態尚待補齊。</div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card" style="border-color: var(--green-sage); background: var(--bg-mint);">
+            <div class="card-title">Wiki 已確立之非雙子葉線索</div>
+            <ul class="clean-list">
+              <li><strong>禾本科（水稻）花被特化</strong>：具高度分支圓錐花序（<em>RFL/APO1</em> 維持分枝無限性），不具典型花瓣與萼片，轉而形成外稃、內稃與漿片。</li>
+              <li><strong>分子保守性與下游改寫</strong>：水稻 ABCE 蛋白交互作用模式與阿拉伯芥相似，但下游靶基因改變促成新穎草本花器官。</li>
+              <li><strong>花序擬態規模效應</strong>：非洲菊藉 <em>GhLFY</em> 表現域轉換將頭狀花序塑造成單花視覺單元。</li>
+            </ul>
+          </div>
+          <div class="card-gap">
+            <div class="card-title" style="color: var(--gap-ink);">尚待擴充之宏觀授粉主題</div>
+            <ul class="clean-list">
+              <li><span class="badge-gap">[Wiki 尚無資料：待補]</span><strong>風媒花宏觀適應徵候群</strong>：花被退化、花藥外露、小花數目與羽毛狀柱頭等空氣動力學宏觀構造之系統整理。</li>
+              <li><span class="badge-gap">[Wiki 尚無資料：待補]</span><strong>其他傳粉媒介個案</strong>：鳥媒、蛾媒、蝠媒與水媒花卉的具體形態比較與代表物種。</li>
+              <li><span class="badge-gap">[Wiki 尚無資料：待補]</span><strong>非視覺化學訊號</strong>：花香揮發物（VOCs）與花蜜糖分／成分對傳粉者功能群之篩選機制。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>依據嚴格邊界原則：未收錄於 Wiki 之領域顯性標記待補，不混入外部常識</span>
+        <span>Slide 5</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Micro Wind vs Insect (SVG Bar Chart) -->
+    <section class="slide" data-title="微觀尺度（一）：風媒 vs. 蟲媒的花粉性狀分歧">
+      <div class="progress-track"><div class="progress-fill" style="width: 60%"></div></div>
+      <div class="slide-header">
+        <span class="slide-kicker">05 · MICROSCALE · POLLINATION MODE (N = 1,151)</span>
+        <span class="slide-num">06 / 10</span>
+      </div>
+      <h2 class="slide-title">風媒 vs. 蟲媒花粉性狀的系統發育實證</h2>
+      <div class="slide-takeaway">核心結論：1,151 種 pGLM 分析證實：蟲媒偏好「大粒＋厚壁＋包被物」，風媒偏好「小粒＋薄壁＋高烏氏體」。</div>
+      <div class="slide-body">
+        <div class="grid-2-wide-right" style="grid-template-columns: 1.35fr 0.65fr; gap: 18px;">
+          <div class="svg-box">
+            <svg viewBox="0 0 600 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="風媒與蟲媒花粉性狀數值比較長條圖">
+              <text x="14" y="22" font-size="12.5" font-weight="700" fill="#1b4332">Rosbakh et al. (2026) pGLM 統計顯著差異性狀（p &lt; 0.05）</text>
+              <!-- Legend -->
+              <rect x="380" y="10" width="12" height="12" rx="2" fill="#1b4332" />
+              <text x="397" y="21" font-size="11.5" fill="#14241c" font-weight="600">蟲媒 (n=1,015)</text>
+              <rect x="495" y="10" width="12" height="12" rx="2" fill="#9cc2ac" />
+              <text x="512" y="21" font-size="11.5" fill="#14241c" font-weight="600">風媒 (n=136)</text>
+
+              <!-- Row 1: Pollen Size (scale max 50 um -> 260px) -->
+              <g transform="translate(0, 44)">
+                <text x="14" y="16" font-size="12" font-weight="700" fill="#14241c">花粉粒徑 (μm)</text>
+                <rect x="155" y="2" width="202" height="14" rx="3" fill="#1b4332" />
+                <text x="364" y="13" font-size="11.5" font-weight="700" fill="#1b4332">38.9 μm</text>
+                <rect x="155" y="20" width="159" height="14" rx="3" fill="#9cc2ac" />
+                <text x="321" y="31" font-size="11.5" font-weight="700" fill="#465a4f">30.6 μm</text>
+              </g>
+
+              <!-- Row 2: Exine Thickness (scale max 2.2 um -> 260px) -->
+              <g transform="translate(0, 96)">
+                <text x="14" y="16" font-size="12" font-weight="700" fill="#14241c">外壁厚度 (μm)</text>
+                <rect x="155" y="2" width="203" height="14" rx="3" fill="#1b4332" />
+                <text x="365" y="13" font-size="11.5" font-weight="700" fill="#1b4332">1.72 μm</text>
+                <rect x="155" y="20" width="159" height="14" rx="3" fill="#9cc2ac" />
+                <text x="321" y="31" font-size="11.5" font-weight="700" fill="#465a4f">1.35 μm</text>
+              </g>
+
+              <!-- Row 3: Pollen Coatings (0..1 -> 260px) -->
+              <g transform="translate(0, 148)">
+                <text x="14" y="16" font-size="12" font-weight="700" fill="#14241c">花粉包被物比例</text>
+                <rect x="155" y="2" width="231" height="14" rx="3" fill="#1b4332" />
+                <text x="393" y="13" font-size="11.5" font-weight="700" fill="#1b4332">0.89 ± 0.05</text>
+                <rect x="155" y="20" width="81" height="14" rx="3" fill="#9cc2ac" />
+                <text x="243" y="31" font-size="11.5" font-weight="700" fill="#465a4f">0.31 ± 0.09</text>
+              </g>
+
+              <!-- Row 4: Reticulate Exine (0..1 -> 260px) -->
+              <g transform="translate(0, 200)">
+                <text x="14" y="16" font-size="12" font-weight="700" fill="#14241c">網狀外壁比例</text>
+                <rect x="155" y="2" width="52" height="14" rx="3" fill="#1b4332" />
+                <text x="214" y="13" font-size="11.5" font-weight="700" fill="#1b4332">0.20 ± 0.09</text>
+                <rect x="155" y="20" width="11" height="14" rx="3" fill="#9cc2ac" />
+                <text x="173" y="31" font-size="11.5" font-weight="700" fill="#465a4f">0.04 ± 0.03</text>
+              </g>
+
+              <!-- Row 5: Ubisch Bodies (Reversed: Wind Higher!) -->
+              <g transform="translate(0, 252)">
+                <text x="14" y="16" font-size="12" font-weight="700" fill="#14241c">烏氏體出現比例</text>
+                <rect x="155" y="2" width="109" height="14" rx="3" fill="#1b4332" />
+                <text x="271" y="13" font-size="11.5" font-weight="700" fill="#1b4332">0.42 ± 0.22</text>
+                <rect x="155" y="20" width="169" height="14" rx="3" fill="#52b788" />
+                <text x="331" y="31" font-size="11.5" font-weight="700" fill="#1b4332">0.65 ± 0.16（風媒較高）</text>
+              </g>
+
+              <line x1="155" y1="38" x2="155" y2="292" stroke="#9cc2ac" stroke-width="1.2" />
+            </svg>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px; height: 100%;">
+            <div class="card" style="flex: 1;">
+              <div class="card-title">功能適應機制</div>
+              <ul class="clean-list">
+                <li><strong>蟲媒策略</strong>：花粉鞘助黏附蟲體與成團傳遞；大粒助快速萌發競爭；厚壁抵禦物理操作。</li>
+                <li><strong>風媒策略</strong>：小粒薄壁降沉降速；<strong>烏氏體</strong>防花粉黏結、利單粒飛散。</li>
+              </ul>
+            </div>
+            <div class="card-white">
+              <div class="card-title" style="font-size: 13.5px;">無統計顯著差異性狀</div>
+              <p style="font-size: 12.2px; color: var(--ink-secondary); line-height: 1.5;">
+                萌發孔數目（3.42 vs. 2.08）、散播單元、萌發溝、圓孔、孔蓋、柱狀層、突起與穿孔外壁。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>依據 Wiki：Rosbakh et al. (2026) 摘要、授粉媒介與傳粉生態（中歐 500 屬 96 科草本與灌木）</span>
+        <span>Slide 6</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: Micro Habitat Moisture -->
+    <section class="slide" data-title="微觀尺度（二）：棲地水分梯度與意外反轉">
+      <div class="progress-track"><div class="progress-fill" style="width: 70%"></div></div>
+      <div class="slide-header">
+        <span class="slide-kicker">06 · MICROSCALE · HABITAT MOISTURE GRADIENT</span>
+        <span class="slide-num">07 / 10</span>
+      </div>
+      <h2 class="slide-title">棲地水分梯度與授粉策略交互效應</h2>
+      <div class="slide-takeaway">核心結論：水生環境蟲媒花反而更常「成團散播」，推翻乾燥環境才偏好花粉團的古典假設。</div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card" style="border-top: 4px solid var(--green-deep);">
+            <div class="card-title">蟲媒植物：隨棲地濕度上升之趨勢</div>
+            <ul class="clean-list" style="margin-top: 6px;">
+              <li>
+                <span class="badge-stat">slope = +0.34 ± 0.07*</span><br />
+                <strong>聚合散播單元（Clumps）顯著增加</strong>：集中出現於 Ellenberg 濕度 10–12 之水生環境。推測因水生環境訪花頻率低（需單次傳遞較大負載）且黏性包被物可防濺水沖失。
+              </li>
+              <li>
+                <span class="badge-stat">slope = −0.006 ± 0.002*</span><br />
+                <strong>花粉粒徑變小</strong>：乾燥棲地維持較大粒徑（較小表面積體積比）以減緩脫水。
+              </li>
+              <li>
+                <span class="badge-stat">slope = −0.07 ± 0.03*</span><br />
+                <strong>穿孔外壁頻率下降</strong>。
+              </li>
+            </ul>
+          </div>
+          <div class="card" style="border-top: 4px solid var(--green-sage);">
+            <div class="card-title">風媒植物：隨棲地濕度上升之趨勢</div>
+            <ul class="clean-list" style="margin-top: 6px;">
+              <li>
+                <span class="badge-stat">slope = −0.35 ± 0.11*</span><br />
+                <strong>烏氏體頻率顯著下降</strong>。
+              </li>
+              <li>
+                <span class="badge-stat">slope = +0.40 ± 0.15*</span><br />
+                <strong>網狀外壁出現率顯著上升</strong>。
+              </li>
+              <li style="margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--border-strong); color: var(--ink-secondary);">
+                <strong>乾燥棲地風媒特徵</strong>：較少穿孔外壁，可能有助維持乾燥環境下的花粉壁結構完整。
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>依據 Wiki：授粉媒介與傳粉生態、Rosbakh et al. (2026)（*p &lt; 0.05，pGLM 回歸斜率）</span>
+        <span>Slide 7</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: Dry vs Wet Stigma -->
+    <section class="slide" data-title="微觀尺度（三）：乾／濕柱頭與花粉水合動力學">
+      <div class="progress-track"><div class="progress-fill" style="width: 80%"></div></div>
+      <div class="slide-header">
+        <span class="slide-kicker">07 · MICROSCALE · STIGMA INTERACTION</span>
+        <span class="slide-num">08 / 10</span>
+      </div>
+      <h2 class="slide-title">授粉後關卡：乾／濕柱頭與水合權衡</h2>
+      <div class="slide-takeaway">核心結論：花粉形態同時受授粉後「柱頭表面狀態」選汰，在黏附與防吸水漲破間權衡。</div>
+      <div class="slide-body">
+        <div class="grid-2-wide-right" style="grid-template-columns: 1.05fr 0.95fr;">
+          <div class="svg-box">
+            <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="乾柱頭與濕柱頭介面花粉結構比較圖">
+              <!-- Dry Stigma Side -->
+              <rect x="10" y="12" width="212" height="276" rx="8" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.6" />
+              <text x="116" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1b4332">乾柱頭（75% 物種）</text>
+              <!-- Pollen grain -->
+              <circle cx="116" cy="112" r="34" fill="#d8f3dc" stroke="#1b4332" stroke-width="4.5" />
+              <!-- Coating dots -->
+              <circle cx="88" cy="90" r="3.5" fill="#d97706" />
+              <circle cx="144" cy="92" r="3.5" fill="#d97706" />
+              <circle cx="102" cy="144" r="3.5" fill="#d97706" />
+              <!-- Operculum -->
+              <path d="M104,76 Q116,69 128,76" fill="none" stroke="#1b4332" stroke-width="4" />
+              <text x="116" y="64" text-anchor="middle" font-size="10" fill="#1b4332" font-weight="700">孔蓋 Operculum (0.16)</text>
+              <!-- Dry stigma surface -->
+              <path d="M36,172 Q76,156 116,172 Q156,156 196,172 L196,192 L36,192 Z" fill="#ebf5ee" stroke="#2d6a4f" stroke-width="1.5" />
+              <text x="116" y="186" text-anchor="middle" font-size="10.5" fill="#1b4332" font-weight="700">無自由液膜表面</text>
+              <text x="26" y="218" font-size="11.5" fill="#14241c">• 較小粒徑：<tspan font-weight="700">38.9 μm</tspan></text>
+              <text x="26" y="238" font-size="11.5" fill="#14241c">• 較厚外壁：<tspan font-weight="700">1.72 μm</tspan></text>
+              <text x="26" y="258" font-size="11.5" fill="#14241c">• 高包被物：<tspan font-weight="700">0.89</tspan>（黏附控水）</text>
+              <text x="26" y="276" font-size="10.5" fill="#465a4f">→ 穩固結構、延遲水合至親和辨識</text>
+
+              <!-- Wet Stigma Side -->
+              <rect x="238" y="12" width="212" height="276" rx="8" fill="#ffffff" stroke="#52b788" stroke-width="1.6" />
+              <text x="344" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#2d6a4f">濕柱頭（25% 物種）</text>
+              <!-- Larger thin-walled pollen -->
+              <circle cx="344" cy="108" r="44" fill="#ebf5ee" stroke="#2d6a4f" stroke-width="2" />
+              <text x="344" y="112" text-anchor="middle" font-size="10.5" fill="#1b4332" font-weight="700">低表面積體積比</text>
+              <!-- Wet fluid film -->
+              <path d="M262,162 Q304,154 344,162 Q384,170 426,162 L426,192 L262,192 Z" fill="#52b788" fill-opacity="0.35" stroke="#2d6a4f" stroke-width="1.5" />
+              <text x="344" y="182" text-anchor="middle" font-size="10.5" fill="#1b4332" font-weight="700">連續柱頭液膜</text>
+              <text x="254" y="218" font-size="11.5" fill="#14241c">• 較大粒徑：<tspan font-weight="700">46.1 μm</tspan></text>
+              <text x="254" y="238" font-size="11.5" fill="#14241c">• 較薄外壁：<tspan font-weight="700">1.45 μm</tspan></text>
+              <text x="254" y="258" font-size="11.5" fill="#14241c">• 低孔蓋率：<tspan font-weight="700">0.03</tspan>（包被物 0.70）</text>
+              <text x="254" y="276" font-size="10.5" fill="#465a4f">→ 減緩突發膨脹防漲破、助快速萌發</text>
+            </svg>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="card">
+              <div class="card-title">柱頭類型之科級保守性</div>
+              <ul class="clean-list">
+                <li>柱頭乾／濕屬性在被子植物<strong>科級階層高度保守</strong>（Heslop-Harrison, 1981），是授粉後篩選花粉的重要固定介面。</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-title">不受柱頭類型顯著影響的性狀</div>
+              <ul class="clean-list">
+                <li><strong>萌發孔數目、萌發溝、圓孔、烏氏體、散播單元與柱狀層</strong>在乾／濕柱頭間皆無顯著差異。</li>
+                <li>推翻「乾柱頭應演化出較多萌發孔」的古典預期，顯示孔數受強譜系保守性制約。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>依據 Wiki：柱頭類型與花粉水合動力學</span>
+        <span>Slide 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: Critical Discussion & Discrepancies -->
+    <section class="slide" data-title="批判性討論：文獻差異與演化約束">
+      <div class="progress-track"><div class="progress-fill" style="width: 90%"></div></div>
+      <div class="slide-header">
+        <span class="slide-kicker">08 · CRITICAL SYNTHESIS · CONSTRAINTS &amp; DISCREPANCIES</span>
+        <span class="slide-num">09 / 10</span>
+      </div>
+      <h2 class="slide-title">⚠️ 文獻差異、反例與演化約束</h2>
+      <div class="slide-takeaway">核心結論：實證打破多項古典適應預期；花與花粉形態同受發育規則與譜系歷史約束。</div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card-amber">
+            <div class="card-title">⚠️ 協調膨縮假說反例</div>
+            <ul class="clean-list">
+              <li>古典理論預期乾旱環境應選汰特定萌發孔數、萌發溝、孔蓋與壁厚以支援協調膨縮（Harmomegathy）。</li>
+              <li><strong>實證結果</strong>：上述 6 項結構性狀對棲地水分梯度<strong>均無顯著反應</strong>，且聚合花粉反而在水生蟲媒較多。</li>
+              <li><strong>可能原因</strong>：粗略二元編碼、早春開花微氣候差異。</li>
+            </ul>
+          </div>
+          <div class="card-amber">
+            <div class="card-title">⚠️ 論文內部數據矛盾</div>
+            <ul class="clean-list">
+              <li>在 Rosbakh et al. (2026) 中，針對濕柱頭的<strong>穿孔外壁（Perforated exine）</strong>出現內部敘述衝突：</li>
+              <li><strong>Table 2 與 Fig. 3d</strong> 數值為濕柱頭較高（<span class="badge-stat">0.50</span> vs. <span class="badge-stat">0.33</span>）。</li>
+              <li><strong>摘要、3.3 與 4.3 節正文</strong>卻寫作濕柱頭具較多「non-perforate」或較低「perforate」。兩說並陳待日後核對。</li>
+            </ul>
+          </div>
+          <div class="card" style="border-top: 4px solid var(--green-deep);">
+            <div class="card-title">共同的發育與譜系約束</div>
+            <ul class="clean-list">
+              <li><strong>宏觀花展示</strong>：選汰集中於低多效性中心節點基因（<em>LFY/UFO</em>、B 類、<em>CYC2</em>、R2R3-MYB）。</li>
+              <li><strong>微觀花粉壁</strong>：初生外壁相分離與膠體孢粉素<strong>物理自組裝</strong>（self-assembly）加上強烈系統發育保守性，限制生態選汰可修改的維度。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>依據 Wiki：研究筆記批判性整理（保留並標註文獻內部矛盾與假說反例）</span>
+        <span>Slide 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: Gaps & Future References -->
+    <section class="slide" data-title="Wiki 缺口與後續補充研究文獻">
+      <div class="progress-track"><div class="progress-fill" style="width: 100%"></div></div>
+      <div class="slide-header">
+        <span class="slide-kicker">09 · FUTURE WORK · WIKI GAPS &amp; REFERENCES</span>
+        <span class="slide-num">10 / 10</span>
+      </div>
+      <h2 class="slide-title">研究缺口與待納入 Wiki 之補充文獻</h2>
+      <div class="slide-takeaway">核心結論：未來補充五大外部關鍵文獻，可完整串接「花部訊號—傳粉媒介—花粉結構」全鏈條。</div>
+      <div class="slide-body">
+        <table class="journal-table">
+          <thead>
+            <tr>
+              <th style="width: 28%;">現有 Wiki 缺口（待補面向）</th>
+              <th style="width: 44%;">建議補充文獻（尚未納入 Wiki）</th>
+              <th style="width: 28%;">預期補強價值</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge-gap">缺口 1</span>風媒花宏觀構造與花被退化</td>
+              <td><strong>Friedman &amp; Barrett (2009)</strong>, <em>Annals of Botany</em> 103(9): 1515–1527<br /><em>Wind of change: pollination &amp; mating in wind-pollinated plants</em></td>
+              <td>補齊風媒花花被簡化、雄蕊外露與羽毛狀柱頭之空氣動力學演化</td>
+            </tr>
+            <tr>
+              <td><span class="badge-gap">缺口 1 &amp; 4</span>多維度授粉徵候群與花蜜</td>
+              <td><strong>Fenster et al. (2004)</strong>, <em>Annu. Rev. Ecol. Evol. Syst.</em> 35: 375–403<br /><em>Pollination syndromes and floral specialization</em></td>
+              <td>串接鳥媒、蜂媒、蛾媒、蝠媒功能群對花形、花蜜與花色的複合選汰</td>
+            </tr>
+            <tr>
+              <td><span class="badge-gap">缺口 4</span>花香揮發物（VOCs）訊號</td>
+              <td><strong>Raguso (2008)</strong>, <em>Annu. Rev. Ecol. Evol. Syst.</em> 39: 549–569<br /><em>Wake up and smell the roses: ecology &amp; evolution of floral scent</em></td>
+              <td>補足非視覺化學訊號如何與視覺花展示協同建立生殖隔離</td>
+            </tr>
+            <tr>
+              <td><span class="badge-gap">缺口 3</span>蘭科花粉塊與花部機械定位</td>
+              <td><strong>Johnson &amp; Edwards (2000)</strong>, <em>Plant Syst. Evol.</em>；<strong>Harder &amp; Johnson (2008)</strong>, <em>Int. J. Plant Sci.</em></td>
+              <td>補足花粉塊器（pollinarium）配合唇瓣與蕊柱提升花粉傳遞效率機制</td>
+            </tr>
+            <tr>
+              <td><span class="badge-gap">缺口 2</span>單種花粉顯微測量數據</td>
+              <td><strong>Halbritter et al. (2018)</strong> <em>Illustrated Pollen Terminology</em>；<strong>PalDat</strong> (paldat.org)</td>
+              <td>為既有 9 篇物種頁補齊單一物種的花粉粒徑、孔型與顯微特徵資料</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span>註：以上 5 組外部文獻僅作為後續擴充 Wiki 之書單建議，未混入本簡報之知識分析正文</span>
+        <span>Slide 10</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Overview Grid Modal -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-label="投影片總覽">
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      const counter = document.getElementById('slideCounter');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnOverview = document.getElementById('btnOverview');
+      const btnPrint = document.getElementById('btnPrint');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+
+      let current = 0;
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function renderOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((slide, idx) => {
+          const item = document.createElement('div');
+          item.className = 'overview-item' + (idx === current ? ' current' : '');
+          item.innerHTML = `<div class="ov-num">SLIDE ${pad(idx + 1)}</div><div class="ov-title">${slide.dataset.title || ''}</div>`;
+          item.addEventListener('click', () => {
+            goTo(idx);
+            toggleOverview(false);
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      function goTo(index) {
+        const nextIdx = Math.max(0, Math.min(total - 1, index));
+        slides[current].classList.remove('active');
+        current = nextIdx;
+        slides[current].classList.add('active');
+        counter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+        if (overviewModal.classList.contains('open')) {
+          renderOverview();
+        }
+      }
+
+      function toggleOverview(force) {
+        const open = typeof force === 'boolean' ? force : !overviewModal.classList.contains('open');
+        overviewModal.classList.toggle('open', open);
+        if (open) renderOverview();
+      }
+
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+      btnOverview.addEventListener('click', () => toggleOverview());
+      btnPrint.addEventListener('click', () => window.print());
+
+      overviewModal.addEventListener('click', (e) => {
+        if (e.target === overviewModal) toggleOverview(false);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overviewModal.classList.contains('open')) {
+          toggleOverview(false);
+          return;
+        }
+        if (overviewModal.classList.contains('open')) return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goTo(total - 1);
+        } else if (e.key === 'g' || e.key === 'G') {
+          e.preventDefault();
+          toggleOverview();
+        }
+      });
+
+      goTo(0);
+    })();
+  </script>
+</body>
+</html>
